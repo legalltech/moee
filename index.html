@@ -1,0 +1,718 @@
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Learnify | لوحة تحكم المعلم (أ. نورة)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- (جديد) إضافة Alpine.js للتحكم في القوائم المنسدلة -->
+    <script src="https://cdn.jsdelivr.net/npm/@alpinejs/cdn@3.x.x/dist/cdn.min.js" defer></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;700;800;900&display=swap');
+        
+        :root {
+            --color-primary-blue: #648DCB; 
+            --color-secondary-lavender: #bda5da; 
+            --color-accent-yellow: #FBEB78; 
+            --color-accent-green: #B9E185; 
+            --color-accent-orange: #F59E0B;
+            --color-bg-light: #F8F9FA; 
+            --color-dark-text: #2c3e50;
+        }
+
+        body {
+            font-family: 'Tajawal', sans-serif;
+            background-color: var(--color-bg-light);
+            direction: rtl;
+            color: var(--color-dark-text);
+        }
+
+        .shadow-custom { box-shadow: 0 10px 30px rgba(0, 0, 0, 0.04), 0 0 0 1px rgba(0, 0, 0, 0.05); }
+        .shadow-interactive { box-shadow: 0 4px 15px rgba(189, 165, 218, 0.3); } 
+        .bg-lavender { background-color: var(--color-secondary-lavender); }
+        .bg-blue-primary { background-color: var(--color-primary-blue); }
+        .text-blue-primary { color: var(--color-primary-blue); }
+        
+        .card-hover { transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1); }
+        .card-hover:hover { transform: translateY(-5px); box-shadow: 0 12px 28px rgba(0, 0, 0, 0.08); }
+
+        .mobile-nav-bar { box-shadow: 0 -4px 15px rgba(0, 0, 0, 0.08); }
+        
+        /* Modal Styles */
+        .modal { transition: opacity 0.25s ease; }
+        .modal-content { transition: transform 0.25s ease; box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04); }
+        
+        /* Chart Container */
+        .chart-container { position: relative; height: 250px; width: 100%; }
+        .chart-container-sm { position: relative; height: 200px; width: 100%; }
+
+        /* Tab Styles */
+        .tab-btn {
+            padding: 0.75rem 1.25rem;
+            font-weight: 700;
+            color: #4B5563; /* text-gray-600 */
+            border-bottom: 3px solid transparent;
+            transition: all 0.2s;
+        }
+        .tab-btn.active {
+            color: var(--color-primary-blue);
+            border-bottom-color: var(--color-primary-blue);
+        }
+        .tab-btn:hover {
+            background-color: #F9FAFB; /* bg-gray-50 */
+        }
+    </style>
+</head>
+<body class="min-h-screen">
+
+    <div class="flex flex-col lg:flex-row min-h-screen">
+        
+        <!-- الشريط الجانبي (بدون تغيير) -->
+        <aside class="w-full lg:w-20 bg-white shadow-custom flex flex-row lg:flex-col justify-between items-center fixed bottom-0 lg:static z-20 h-16 lg:h-auto mobile-nav-bar">
+            <!-- (نفس كود الشريط الجانبي السابق) -->
+            <div class="hidden lg:flex justify-center p-4 pt-6"><a href="#" class="flex flex-col items-center"><i class="fas fa-graduation-cap text-3xl text-blue-primary"></i><span class="text-xs font-bold mt-1 text-gray-700">Learnify</span></a></div>
+            <nav class="flex lg:flex-col justify-around lg:space-y-4 w-full lg:w-auto p-2 lg:p-0">
+                <a href="#" title="الرئيسية" id="sidebarDashboardBtn" class="flex items-center justify-center p-3 lg:p-2 rounded-xl text-blue-primary bg-blue-50/50 lg:border-r-4 border-blue-primary transition duration-150"><i class="fas fa-home text-2xl lg:text-xl"></i></a>
+                <a href="#" title="الطلاب" id="sidebarStudentsBtn" class="flex items-center justify-center p-3 lg:p-2 rounded-xl text-gray-500 hover:text-blue-primary transition duration-150"><i class="fas fa-users text-2xl lg:text-xl"></i></a>
+                <a href="#" title="الدروس" class="flex items-center justify-center p-3 lg:p-2 rounded-xl text-gray-500 hover:text-blue-primary transition duration-150"><i class="fas fa-book-open text-2xl lg:text-xl"></i></a>
+                <a href="#" title="بنك الأسئلة" class="flex items-center justify-center p-3 lg:p-2 rounded-xl text-gray-500 hover:text-blue-primary transition duration-150"><i class="fas fa-archive text-2xl lg:text-xl"></i></a>
+            </nav>
+            <div class="hidden lg:block p-4"><button title="اذهب إلى مدرستي" class="w-12 h-12 bg-accent-green text-white rounded-full hover:bg-green-600 transition duration-150 shadow-md flex items-center justify-center"><i class="fas fa-school text-xl"></i></button></div>
+        </aside>
+
+        <!-- منطقة المحتوى الرئيسية -->
+        <main class="flex-1 p-5 lg:p-8 pb-20 lg:pb-8">
+            
+            <!-- 1. رأس الصفحة (تم تغيير الاسم) -->
+            <header class="mb-6">
+                <div class="flex flex-col md:flex-row justify-between items-center gap-4">
+                    <div>
+                        <h1 class="text-3xl font-extrabold text-gray-800">مرحباً بعودتك، أستاذة نورة!</h1>
+                        <p class="text-gray-500 mt-1">ها هي نظرة عامة على فصولك الدراسية.</p>
+                    </div>
+                    <div class="flex items-center gap-3 w-full md:w-auto">
+                        <!-- (جديد) زر الإجراءات السريعة مع قائمة منسدلة -->
+                        <div class="relative" x-data="{ open: false }" @click.outside="open = false">
+                             <button @click="open = !open" class="bg-blue-primary text-white py-2.5 px-5 rounded-xl font-semibold hover:bg-blue-700 transition duration-150 flex items-center gap-2">
+                                <i class="fas fa-plus"></i> إنشاء جديد
+                                <i class="fas fa-chevron-down text-xs transition-transform" :class="{'rotate-180': open}"></i>
+                             </button>
+                             <div x-show="open" x-transition class="absolute left-0 mt-2 w-48 bg-white rounded-xl shadow-lg z-10 border border-gray-100" style="display: none;">
+                                <a href="#" class="block px-4 py-2 text-gray-700 hover:bg-gray-100 rounded-t-xl"><i class="fas fa-book-open ml-2 text-gray-500"></i> درس جديد</a>
+                                <a href="#" class="block px-4 py-2 text-gray-700 hover:bg-gray-100"><i class="fas fa-question-circle ml-2 text-gray-500"></i> كويز جديد</a>
+                                <a href="#" class="block px-4 py-2 text-gray-700 hover:bg-gray-100 rounded-b-xl"><i class="fas fa-bullhorn ml-2 text-gray-500"></i> إعلان جديد</a>
+                             </div>
+                        </div>
+
+                        <div class="relative flex-1 md:flex-auto">
+                            <input type="search" placeholder="ابحث عن طالب، درس..." class="w-full py-2.5 px-4 pr-10 bg-white border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-primary transition duration-200 text-sm">
+                            <i class="fas fa-search absolute right-3 top-1/2 -translate-y-1/2 text-gray-400"></i>
+                        </div>
+                        <button class="relative flex-shrink-0 w-11 h-11 flex items-center justify-center bg-white text-gray-600 rounded-xl hover:bg-gray-100 transition duration-150 border border-gray-200" title="التنبيهات"><i class="fas fa-bell"></i></button>
+                        <img src="https://placehold.co/44x44/648DCB/FFFFFF?text=NR" alt="Profile" class="w-11 h-11 rounded-xl border-2 border-blue-primary">
+                    </div>
+                </div>
+            </header>
+
+            <!-- 2. أزرار التنقل (Tabs) (جديد) -->
+            <div class="border-b border-gray-200 mb-6">
+                <nav class="flex -mb-px">
+                    <button id="dashboardBtn" class="tab-btn active">
+                        <i class="fas fa-tachometer-alt ml-2"></i> لوحة التحكم
+                    </button>
+                    <button id="studentsBtn" class="tab-btn">
+                        <i class="fas fa-users ml-2"></i> إدارة طلاب الفصل (120)
+                    </button>
+                </nav>
+            </div>
+
+            <!-- 3. محتوى لوحة التحكم (Tab 1) -->
+            <div id="dashboardTab">
+                <!-- 3.1 بطاقات الإحصائيات السريعة -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                    <!-- (نفس بطاقات الإحصائيات الأربعة السابقة) -->
+                    <div class="bg-white p-5 rounded-2xl shadow-custom flex items-center card-hover"><div class="w-12 h-12 flex-shrink-0 bg-blue-100 text-blue-primary rounded-full flex items-center justify-center mr-4"><i class="fas fa-users text-xl"></i></div><div><p class="text-sm text-gray-500">إجمالي الطلاب</p><p class="text-2xl font-bold text-gray-800">120</p></div></div>
+                    <div class="bg-white p-5 rounded-2xl shadow-custom flex items-center card-hover"><div class="w-12 h-12 flex-shrink-0 bg-green-100 text-green-600 rounded-full flex items-center justify-center mr-4"><i class="fas fa-book-open text-xl"></i></div><div><p class="text-sm text-gray-500">الدروس النشطة</p><p class="text-2xl font-bold text-gray-800">15</p></div></div>
+                    <div class="bg-white p-5 rounded-2xl shadow-custom flex items-center card-hover border-2 border-transparent hover:border-accent-orange"><div class="w-12 h-12 flex-shrink-0 bg-orange-100 text-orange-500 rounded-full flex items-center justify-center mr-4"><i class="fas fa-check-double text-xl"></i></div><div><p class="text-sm text-gray-500">بانتظار المراجعة</p><p class="text-2xl font-bold text-gray-800">8</p></div></div>
+                    <div class="bg-white p-5 rounded-2xl shadow-custom flex items-center card-hover"><div class="w-12 h-12 flex-shrink-0 bg-purple-100 text-purple-600 rounded-full flex items-center justify-center mr-4"><i class="fas fa-percentage text-xl"></i></div><div><p class="text-sm text-gray-500">متوسط الفصل</p><p class="text-2xl font-bold text-gray-800">82%</p></div></div>
+                </div>
+
+                <!-- 3.2 الشبكة الرئيسية للـ Dashboard -->
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <!-- (نفس شبكة البطاقات من الإصدار السابق) -->
+                    <!-- 3.2.1 مركز أدوات الذكاء الاصطناعي -->
+                    <div class="lg:col-span-2 bg-lavender p-6 rounded-3xl shadow-interactive card-hover">
+                        <h3 class="text-xl font-bold mb-5 text-gray-800">مركز أدوات الذكاء الاصطناعي</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-5">
+                            <button class="ai-tool-btn w-full text-right py-4 px-5 bg-white/70 rounded-xl font-bold text-gray-800 hover:bg-white transition duration-150 flex items-center" data-modal-title="إنشاء عرض تقديمي" data-modal-prompt="اختر الدرس لإنشاء عرض تقديمي (PPTX) عنه:"><i class="fas fa-wand-magic-sparkles text-xl text-blue-primary ml-4"></i><span>مولد العروض التقديمية</span><i class="fas fa-arrow-left mr-auto text-gray-600"></i></button>
+                            <button class="ai-tool-btn w-full text-right py-4 px-5 bg-white/70 rounded-xl font-bold text-gray-800 hover:bg-white transition duration-150 flex items-center" data-modal-title="إنشاء أسئلة للكويز" data-modal-prompt="اختر الدرس لإنشاء 10 أسئلة (اختيار متعدد) لبنك الأسئلة:"><i class="fas fa-question-circle text-xl text-green-600 ml-4"></i><span>مولد أسئلة الكويزات</span><i class="fas fa-arrow-left mr-auto text-gray-600"></i></button>
+                        </div>
+                    </div>
+                    <!-- 3.2.2 مهامي السريعة (بدلاً من الجدولي) (جديد) -->
+                    <div class="bg-white p-6 rounded-3xl shadow-custom card-hover">
+                        <h3 class="text-xl font-bold mb-5 text-gray-800">مهامي السريعة <i class="fas fa-check-circle text-gray-400"></i></h3>
+                        <div class="space-y-3">
+                            <div class="flex items-center"><input type="checkbox" id="task1" class="ml-3 rounded text-blue-primary focus:ring-blue-primary shadow-sm"><label for="task1" class="text-gray-700">تصحيح كويز الجبر (10-أ)</label></div>
+                            <div class="flex items-center"><input type="checkbox" id="task2" class="ml-3 rounded text-blue-primary focus:ring-blue-primary shadow-sm"><label for="task2" class="text-gray-700">تحضير درس الثورة الفرنسية</label></div>
+                            <div class="flex items-center"><input type="checkbox" id="task3" class="ml-3 rounded text-blue-primary focus:ring-blue-primary shadow-sm" checked><label for="task3" class="text-gray-700 line-through text-gray-400">إرسال تنبيه لأولياء الأمور</label></div>
+                            <input type="text" placeholder="+ إضافة مهمة جديدة" class="w-full text-sm border-0 border-b-2 border-gray-200 focus:ring-0 focus:border-blue-primary py-1 mt-2 transition">
+                        </div>
+                    </div>
+
+                    <!-- 3.2.X (جديد) أداة تحليل المفاهيم المغلوطة بالـ AI -->
+                    <div class="lg:col-span-3 bg-white p-6 rounded-3xl shadow-custom card-hover" x-data="{ loading: false, results: false, selected: 'quiz1' }">
+                        <div class="flex flex-col md:flex-row justify-between items-center mb-4">
+                            <h3 class="text-xl font-bold text-gray-800">تحليل الواجبات بالـ AI: مكتشف المفاهيم المغلوطة <i class="fas fa-lightbulb-exclamation text-yellow-500"></i></h3>
+                            <div class="flex items-center gap-3 mt-3 md:mt-0 w-full md:w-auto">
+                                <select class="flex-1 py-2 px-3 bg-gray-50 border border-gray-200 rounded-lg text-sm text-gray-600 focus:ring-blue-primary focus:border-blue-primary" x-model="selected">
+                                    <option value="quiz1">كويز الوحدة 1: الجبر</option>
+                                    <option value="hw2">واجب الثورة الفرنسية</option>
+                                    <option value="quiz2">كويز الوحدة 3: الفضاء</option>
+                                </select>
+                                <button @click="loading=true; results=false; setTimeout(() => { loading=false; results=true }, 3000)" class="py-2 px-5 bg-blue-primary text-white rounded-lg font-semibold hover:bg-blue-700 transition" :disabled="loading">
+                                    <span x-show="!loading">تحليل الآن</span>
+                                    <span x-show="loading"><i class="fas fa-spinner animate-spin"></i> جاري التحليل...</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- شاشة التحميل -->
+                        <div x-show="loading" class="text-center py-8">
+                            <i class="fas fa-robot text-5xl text-blue-primary animate-pulse"></i>
+                            <p class="mt-3 text-gray-700 font-semibold">يقوم الـ AI بمسح جميع التسليمات وتحديد الأنماط الشائعة...</p>
+                        </div>
+                        
+                        <!-- شاشة النتائج -->
+                        <div x-show="results" class="grid grid-cols-1 md:grid-cols-2 gap-4" x-transition>
+                            <div class="bg-red-50 p-4 rounded-xl border border-red-200">
+                                <h4 class="font-bold text-red-700 mb-2"><i class="fas fa-exclamation-circle ml-1"></i> مفهوم خاطئ شائع (35% من الطلاب)</h4>
+                                <p class="text-sm text-gray-800 mb-3">الخلط بين <span class="font-bold">'المساحة'</span> و <span class="font-bold">'المحيط'</span> عند حساب المستطيلات.</p>
+                                <button class="w-full text-sm py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 font-semibold"><i class="fas fa-video ml-1"></i> إنشاء فيديو توضيحي بالـ AI</button>
+                            </div>
+                            <div class="bg-yellow-50 p-4 rounded-xl border border-yellow-300">
+                                <h4 class="font-bold text-yellow-700 mb-2"><i class="fas fa-question-circle ml-1"></i> نقطة ضعف (20% من الطلاب)</h4>
+                                <p class="text-sm text-gray-800 mb-3">صعوبة في <span class="font-bold">'حل المعادلات الكسرية'</span> التي تتضمن متغيرات في المقام.</p>
+                                <button class="w-full text-sm py-2 bg-yellow-600 text-white rounded-lg hover:bg-yellow-700 font-semibold"><i class="fas fa-paper-plane ml-1"></i> إرسال أسئلة تدريبية للمجموعة</button>
+                            </div>
+                        </div>
+                    </div>
+
+
+                    <!-- 3.2.3 نظرة عامة على أداء الفصل -->
+                    <div class="lg:col-span-2 bg-white p-6 rounded-3xl shadow-custom card-hover">
+                        <h3 class="text-xl font-bold mb-4 text-gray-800">نظرة عامة على أداء الفصل</h3>
+                        <div class="h-64"><canvas id="classPerformanceChart"></canvas></div>
+                    </div>
+                    <!-- 3.2.4 الملف التعلمي للفصل -->
+                    <div class="bg-white p-6 rounded-3xl shadow-custom card-hover">
+                        <h3 class="text-xl font-bold mb-4 text-gray-800">الملف التعلمي للفصل</h3>
+                        <div class="chart-container h-56"><canvas id="classLearningStyleChart"></canvas></div>
+                        <p class="text-center text-sm text-gray-600 mt-4">نصيحة: الفصل يميل للنمط <span class="font-bold text-blue-primary">البصري</span>.  حاول استخدام المزيد من الرسوم البيانية.</p>
+                    </div>
+                    <!-- 3.2.5 رؤى الطلاب والدعم -->
+                    <div class="lg:col-span-2 bg-white p-6 rounded-3xl shadow-custom card-hover">
+                        <h3 class="text-xl font-bold mb-5 text-gray-800">رؤى سريعة وخطط دعم</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                            <div class="bg-gray-50 p-4 rounded-xl border border-gray-100">
+                                <h4 class="font-bold text-gray-800 mb-3 text-yellow-600">تنبيه استباقي <i class="fas fa-exclamation-triangle"></i></h4>
+                                <div class="flex items-center"><img src="https://placehold.co/40x40/FFF9C4/FBC02D?text=SA" class="w-10 h-10 rounded-full ml-3" alt="Student"><div><h4 class="font-bold text-gray-800">سارة عبدالله</h4><p class="text-sm text-yellow-700 font-semibold">انخفض التفاعل 30%.</p></div></div>
+                            </div>
+                            <div class="bg-gray-50 p-4 rounded-xl border border-gray-100">
+                                <h4 class="font-bold text-gray-800 mb-3 text-red-600">دعم فوري <i class="fas fa-circle-exclamation"></i></h4>
+                                <div class="flex items-center"><img src="https://placehold.co/40x40/FFCDD2/E53935?text=FA" class="w-10 h-10 rounded-full ml-3" alt="Student"><div><h4 class="font-bold text-gray-800">فهد العامري</h4><p class="text-sm text-red-600 font-semibold">متوسط 45%.</p></div></div>
+                                <button class="ai-support-btn w-full mt-3 py-2 text-sm bg-blue-100 text-blue-700 rounded-lg hover:bg-blue-200" data-student-name="فهد العامري">ابدأ خطة دعم AI</button>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- 3.2.6 تسليمات بانتظار المراجعة -->
+                    <div class="bg-white p-6 rounded-3xl shadow-custom card-hover">
+                        <h3 class="text-xl font-bold mb-5 text-gray-800">بانتظار المراجعة (8)</h3>
+                        <div class="space-y-3 max-h-[300px] overflow-y-auto">
+                            <div class="bg-gray-50 p-4 rounded-xl border border-gray-100"><p class="text-sm text-gray-500">كويز الوحدة 1</p><h4 class="font-bold text-gray-800 my-1">نورة السبيعي</h4><button class="ai-grade-btn w-full mt-2 py-2 text-sm bg-blue-primary text-white rounded-lg hover:bg-blue-700 font-semibold" data-student-name="نورة السبيعي" data-submission-title="كويز الوحدة 1"><i class="fas fa-robot ml-1"></i> راجع بالـ AI</button></div>
+                            <div class="bg-gray-50 p-4 rounded-xl border border-gray-100"><p class="text-sm text-gray-500">واجب الثورة الفرنسية</p><h4 class="font-bold text-gray-800 my-1">خالد الغامدي</h4><button class="ai-grade-btn w-full mt-2 py-2 text-sm bg-blue-primary text-white rounded-lg hover:bg-blue-700 font-semibold" data-student-name="خالد الغامدي" data-submission-title="واجب الثورة الفرنسية"><i class="fas fa-robot ml-1"></i> راجع بالـ AI</button></div>
+                        </div>
+                    </div>
+
+                    <!-- 3.2.7 إعلانات الفصل (جديد) -->
+                    <div class="lg:col-span-2 bg-white p-6 rounded-3xl shadow-custom card-hover">
+                        <h3 class="text-xl font-bold mb-5 text-gray-800">إعلانات الفصل <i class="fas fa-bullhorn text-gray-400"></i></h3>
+                        <textarea placeholder="اكتب إعلانك هنا..." class="w-full p-3 bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-primary transition duration-200 text-sm" rows="3"></textarea>
+                        <button class="w-full mt-3 py-2.5 bg-blue-primary text-white rounded-xl font-semibold hover:bg-blue-700 transition">إرسال الإعلان للجميع</button>
+                        <hr class="my-4">
+                        <h4 class="font-bold text-gray-800 mb-3">آخر الإعلانات</h4>
+                        <div class="space-y-2 max-h-24 overflow-y-auto">
+                            <div class="text-sm"><p class="text-gray-700">تذكير: كويز الجبر يوم الأحد القادم.</p><span class="text-xs text-gray-400">منذ 1 ساعة</span></div>
+                            <div class="text-sm"><p class="text-gray-700">تم رفع مواد الوحدة 3 (الفضاء).</p><span class="text-xs text-gray-400">منذ 1 يوم</span></div>
+                        </div>
+                    </div>
+
+                    <!-- 3.2.8 الطلاب المتميزون (جديد) -->
+                    <div class="bg-white p-6 rounded-3xl shadow-custom card-hover">
+                        <h3 class="text-xl font-bold mb-5 text-gray-800">الطلاب المتميزون <i class="fas fa-star text-yellow-400"></i></h3>
+                        <div class="space-y-4">
+                            <div class="flex items-center"><img src="https://placehold.co/40x40/C8E6C9/2E7D32?text=NS" class="w-10 h-10 rounded-full ml-3" alt="Student"><div><h4 class="font-bold text-gray-800">نورة السبيعي</h4><p class="text-sm text-green-600 font-semibold">الأعلى أداءً (94%)</p></div></div>
+                            <div class="flex items-center"><img src="https://placehold.co/40x40/B3E5FC/0277BD?text=KG" class="w-10 h-10 rounded-full ml-3" alt="Student"><div><h4 class="font-bold text-gray-800">خالد الغامدي</h4><p class="text-sm text-blue-600 font-semibold">الأكثر تحسناً (+15%)</p></div></div>
+                            <div class="flex items-center"><img src="https://placehold.co/40x40/D1C4E9/4527A0?text=AS" class="w-10 h-10 rounded-full ml-3" alt="Student"><div><h4 class="font-bold text-gray-800">أحمد (الطالب)</h4><p class="text-sm text-purple-600 font-semibold">الأكثر تفاعلاً</p></div></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 4. محتوى إدارة الطلاب (Tab 2) (جديد كلياً) -->
+            <div id="studentsTab" class="hidden">
+                <!-- 4.0 إحصائيات سريعة للطلاب (جديد) -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-5">
+                    <div class="bg-white p-4 rounded-2xl shadow-custom flex items-center"><div class="w-10 h-10 flex-shrink-0 bg-green-100 text-green-600 rounded-full flex items-center justify-center mr-3"><i class="fas fa-arrow-up"></i></div><div><p class="text-sm text-gray-500">متوسط المتفوقين (90%+)</p><p class="text-xl font-bold text-gray-800">92%</p></div></div>
+                    <div class="bg-white p-4 rounded-2xl shadow-custom flex items-center"><div class="w-10 h-10 flex-shrink-0 bg-gray-100 text-gray-600 rounded-full flex items-center justify-center mr-3"><i class="fas fa-arrows-left-right"></i></div><div><p class="text-sm text-gray-500">متوسط الفصل</p><p class="text-xl font-bold text-gray-800">82%</p></div></div>
+                    <div class="bg-white p-4 rounded-2xl shadow-custom flex items-center"><div class="w-10 h-10 flex-shrink-0 bg-red-100 text-red-600 rounded-full flex items-center justify-center mr-3"><i class="fas fa-arrow-down"></i></div><div><p class="text-sm text-gray-500">متوسط المتعثرين (<60%)</p><p class="text-xl font-bold text-gray-800">51%</p></div></div>
+                </div>
+
+                <!-- 4.1 شريط البحث والفلترة -->
+                <div class="mb-5 p-4 bg-white rounded-2xl shadow-custom flex flex-col md:flex-row gap-3">
+                    <div class="relative flex-1">
+                        <input type="search" placeholder="ابحث باسم الطالب..." class="w-full py-2.5 px-4 pr-10 bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-primary transition duration-200 text-sm">
+                        <i class="fas fa-search absolute right-3 top-1/2 -translate-y-1/2 text-gray-400"></i>
+                    </div>
+                    <select class="flex-1 md:flex-none py-2.5 px-4 bg-gray-50 border border-gray-200 rounded-xl text-sm text-gray-600">
+                        <option>فلترة حسب: الكل</option>
+                        <option>الطلاب المتعثرون (أقل من 60%)</option>
+                        <option>الطلاب المتفوقون (أكثر من 90%)</option>
+                        <option>النمط البصري</option>
+                        <option>النمط السمعي</option>
+                    </select>
+                </div>
+                
+                <!-- 4.2 شبكة بطاقات الطلاب -->
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                    
+                    <!-- بطاقة طالب 1 (متعثر) -->
+                    <div class="bg-white p-5 rounded-2xl shadow-custom card-hover">
+                        <div class="flex items-center mb-4">
+                            <img src="https://placehold.co/40x40/FFCDD2/E53935?text=FA" class="w-10 h-10 rounded-full ml-3" alt="Student">
+                            <div>
+                                <h4 class="font-bold text-gray-800">فهد العامري</h4>
+                                <p class="text-sm text-gray-500">fahad.amri@email.com</p>
+                            </div>
+                        </div>
+                        <div class="flex justify-between items-center mb-4 text-sm">
+                            <div><span class="font-semibold text-red-600">المتوسط: 45%</span></div>
+                            <div><span class="px-2 py-0.5 bg-yellow-100 text-yellow-700 rounded-full text-xs font-semibold">سمعي</span></div>
+                        </div>
+                        <button class="student-report-btn w-full py-2 bg-blue-primary text-white rounded-lg hover:bg-blue-700 font-semibold" 
+                                data-student-name="فهد العامري" data-student-grade="45%" data-student-style="سمعي" data-student-id="fa1">
+                            عرض التقرير المفصل
+                        </button>
+                    </div>
+                    
+                    <!-- بطاقة طالب 2 (متفوق) -->
+                    <div class="bg-white p-5 rounded-2xl shadow-custom card-hover">
+                        <div class="flex items-center mb-4">
+                            <img src="https://placehold.co/40x40/C8E6C9/2E7D32?text=NS" class="w-10 h-10 rounded-full ml-3" alt="Student">
+                            <div>
+                                <h4 class="font-bold text-gray-800">نورة السبيعي</h4>
+                                <p class="text-sm text-gray-500">noura.s@email.com</p>
+                            </div>
+                        </div>
+                        <div class="flex justify-between items-center mb-4 text-sm">
+                            <div><span class="font-semibold text-green-600">المتوسط: 94%</span></div>
+                            <div><span class="px-2 py-0.5 bg-blue-100 text-blue-700 rounded-full text-xs font-semibold">بصري</span></div>
+                        </div>
+                        <button class="student-report-btn w-full py-2 bg-blue-primary text-white rounded-lg hover:bg-blue-700 font-semibold"
+                                data-student-name="نورة السبيعي" data-student-grade="94%" data-student-style="بصري" data-student-id="ns1">
+                            عرض التقرير المفصل
+                        </button>
+                    </div>
+                    
+                    <!-- بطاقة طالب 3 (متوسط) -->
+                    <div class="bg-white p-5 rounded-2xl shadow-custom card-hover">
+                        <div class="flex items-center mb-4">
+                            <img src="https://placehold.co/40x40/FFF9C4/FBC02D?text=SA" class="w-10 h-10 rounded-full ml-3" alt="Student">
+                            <div>
+                                <h4 class="font-bold text-gray-800">سارة عبدالله</h4>
+                                <p class="text-sm text-gray-500">sara.abd@email.com</p>
+                            </div>
+                        </div>
+                        <div class="flex justify-between items-center mb-4 text-sm">
+                            <div><span class="font-semibold text-gray-700">المتوسط: 82%</span></div>
+                            <div><span class="px-2 py-0.5 bg-blue-100 text-blue-700 rounded-full text-xs font-semibold">بصري</span></div>
+                        </div>
+                        <button class="student-report-btn w-full py-2 bg-blue-primary text-white rounded-lg hover:bg-blue-700 font-semibold"
+                                data-student-name="سارة عبدالله" data-student-grade="82%" data-student-style="بصري" data-student-id="sa1">
+                            عرض التقرير المفصل
+                        </button>
+                    </div>
+
+                    <!-- بطاقة طالب 4 (متوسط) -->
+                    <div class="bg-white p-5 rounded-2xl shadow-custom card-hover">
+                        <div class="flex items-center mb-4">
+                            <img src="https://placehold.co/40x40/B3E5FC/0277BD?text=KG" class="w-10 h-10 rounded-full ml-3" alt="Student">
+                            <div>
+                                <h4 class="font-bold text-gray-800">خالد الغامدي</h4>
+                                <p class="text-sm text-gray-500">khalid.g@email.com</p>
+                            </div>
+                        </div>
+                        <div class="flex justify-between items-center mb-4 text-sm">
+                            <div><span class="font-semibold text-gray-700">المتوسط: 88%</span></div>
+                            <div><span class="px-2 py-0.5 bg-orange-100 text-orange-700 rounded-full text-xs font-semibold">قرائي</span></div>
+                        </div>
+                        <button class="student-report-btn w-full py-2 bg-blue-primary text-white rounded-lg hover:bg-blue-700 font-semibold"
+                                data-student-name="خالد الغامدي" data-student-grade="88%" data-student-style="قرائي" data-student-id="kg1">
+                            عرض التقرير المفصل
+                        </button>
+                    </div>
+
+                    <!-- بطاقة طالب 5 (متوسط) -->
+                    <div class="bg-white p-5 rounded-2xl shadow-custom card-hover">
+                        <div class="flex items-center mb-4">
+                            <img src="https://placehold.co/40x40/D1C4E9/4527A0?text=AS" class="w-10 h-10 rounded-full ml-3" alt="Student">
+                            <div>
+                                <h4 class="font-bold text-gray-800">أحمد (الطالب)</h4>
+                                <p class="text-sm text-gray-500">ahmed.s@email.com</p>
+                            </div>
+                        </div>
+                        <div class="flex justify-between items-center mb-4 text-sm">
+                            <div><span class="font-semibold text-gray-700">المتوسط: 85%</span></div>
+                            <div><span class="px-2 py-0.5 bg-blue-100 text-blue-700 rounded-full text-xs font-semibold">بصري</span></div>
+                        </div>
+                        <button class="student-report-btn w-full py-2 bg-blue-primary text-white rounded-lg hover:bg-blue-700 font-semibold"
+                                data-student-name="أحمد (الطالب)" data-student-grade="85%" data-student-style="بصري" data-student-id="as1">
+                            عرض التقرير المفصل
+                        </button>
+                    </div>
+
+                    <!-- بطاقة طالب 6 (متوسط) -->
+                    <div class="bg-white p-5 rounded-2xl shadow-custom card-hover">
+                        <div class="flex items-center mb-4">
+                            <img src="https://placehold.co/40x40/F8BBD0/AD1457?text=RA" class="w-10 h-10 rounded-full ml-3" alt="Student">
+                            <div>
+                                <h4 class="font-bold text-gray-800">ريم العتيبي</h4>
+                                <p class="text-sm text-gray-500">reem.o@email.com</p>
+                            </div>
+                        </div>
+                        <div class="flex justify-between items-center mb-4 text-sm">
+                            <div><span class="font-semibold text-gray-700">المتوسط: 79%</span></div>
+                            <div><span class="px-2 py-0.5 bg-green-100 text-green-700 rounded-full text-xs font-semibold">حركي</span></div>
+                        </div>
+                        <button class="student-report-btn w-full py-2 bg-blue-primary text-white rounded-lg hover:bg-blue-700 font-semibold"
+                                data-student-name="ريم العتيبي" data-student-grade="79%" data-student-style="حركي" data-student-id="ra1">
+                            عرض التقرير المفصل
+                        </button>
+                    </div>
+
+                </div>
+            </div>
+            
+        </main>
+    </div>
+
+    <!-- (المودالات السابقة بدون تغيير) -->
+    <!-- مودال الذكاء الاصطناعي (إنشاء الدروس) -->
+    <div id="aiModal" class="modal fixed inset-0 z-50 flex items-center justify-center p-4 bg-black bg-opacity-50 opacity-0 pointer-events-none" style="direction: rtl;"><div class="modal-content bg-white w-full max-w-md p-6 rounded-2xl scale-95 transform"><h3 class="text-xl font-bold text-gray-800 text-center" id="modalTitle">...</h3><p class="text-gray-600 text-center my-2" id="modalPrompt">...</p><select id="lessonSelect" class="w-full p-2.5 bg-gray-50 border border-gray-200 rounded-lg mt-4 mb-2"><option value="lesson1">الوحدة 1: مقدمة في الجبر</option><option value="lesson2">الوحدة 2: الثورة الفرنسية</option><option value="lesson3">الوحدة 3: الفضاء والكواكب</option></select><div id="modalLoading" class="hidden flex-col items-center justify-center my-8"><i class="fas fa-robot text-5xl text-blue-primary animate-bounce"></i><p class="mt-4 text-gray-700">يقوم الذكاء الاصطناعي بالتحليل والإنشاء...</p></div><div id="modalSuccess" class="hidden flex-col items-center justify-center my-8"><i class="fas fa-check-circle text-5xl text-green-500"></i><p class="mt-4 text-gray-700 font-semibold">اكتمل الإنشاء بنجاح!</p><button id="downloadBtn" class="mt-4 w-full py-2.5 bg-green-500 text-white rounded-xl font-semibold hover:bg-green-600"><i class="fas fa-download ml-2"></i> تحميل الملف</button></div><button id="startAIBtn" class="w-full py-2.5 bg-blue-primary text-white rounded-xl font-semibold hover:bg-blue-700 mt-4">ابدأ الإنشاء</button><button id="closeModalBtn" class="w-full py-2.5 bg-gray-200 text-gray-700 rounded-xl font-semibold hover:bg-gray-300 mt-2">إغلاق</button></div></div>
+    
+    <!-- مودال المراجعة بالـ AI -->
+    <div id="aiGradeModal" class="modal fixed inset-0 z-50 flex items-center justify-center p-4 bg-black bg-opacity-50 opacity-0 pointer-events-none" style="direction: rtl;"><div class="modal-content bg-white w-full max-w-lg p-6 rounded-2xl scale-95 transform"><h3 class="text-xl font-bold text-gray-800">مراجعة بمساعدة الـ AI</h3><p class="text-gray-600 mt-1">الطالب: <span id="gradeStudentName" class="font-semibold"></span> | الواجب: <span id="gradeSubmissionTitle" class="font-semibold"></span></p><div class="mt-4 bg-gray-50 p-4 rounded-lg border border-gray-200"><h4 class="font-bold text-gray-800">تسليم الطالب:</h4><p class="text-sm text-gray-700 mt-1 max-h-20 overflow-y-auto">"أعتقد أن الثورة الفرنسية كانت بسبب الجوع والضرائب الباهظة..."</p></div><div class="mt-4 bg-blue-50 p-4 rounded-lg border border-blue-200"><h4 class="font-bold text-blue-800"><i class="fas fa-robot ml-1"></i> اقتراح الـ AI</h4><p class="text-lg font-bold text-blue-700 mt-2">الدرجة المقترحة: 8 / 10</p><p class="text-sm text-gray-800 mt-2 font-semibold">التعليق المقترح:</p><textarea class="w-full p-2 text-sm bg-white rounded-lg border border-gray-200" rows="3">تحليل جيد للنقاط الأساسية! كنقطة للتحسين، حاول في المرة القادمة ذكر تأثيرات عصر التنوير.</textarea></div><div class="flex gap-3 mt-5"><button id="acceptGradeBtn" class="w-full py-2.5 bg-blue-primary text-white rounded-xl font-semibold hover:bg-blue-700">قبول وإرسال</button><button id="closeGradeModalBtn" class="w-full py-2.5 bg-gray-200 text-gray-700 rounded-xl font-semibold hover:bg-gray-300">إغلاق</button></div></div></div>
+    
+    <!-- مودال خطة الدعم بالـ AI -->
+    <div id="aiSupportModal" class="modal fixed inset-0 z-50 flex items-center justify-center p-4 bg-black bg-opacity-50 opacity-0 pointer-events-none" style="direction: rtl;"><div class="modal-content bg-white w-full max-w-lg p-6 rounded-2xl scale-95 transform"><h3 class="text-xl font-bold text-gray-800">خطة دعم مقترحة بالـ AI</h3><p class="text-gray-600 mt-1">للطالب: <span id="supportStudentName" class="font-semibold"></span> (<span id="supportStudentInfo"></span>)</p><div class="mt-4 bg-green-50 p-4 rounded-lg border border-green-200"><h4 class="font-bold text-green-800"><i class="fas fa-robot ml-1"></i> خطة الدعم المقترحة (أسبوع واحد)</h4><ul class="list-disc list-outside pr-5 mt-3 text-gray-700 space-y-2"><li><span class="font-semibold">اليوم 1:</span> إعادة مشاهدة "ملخص فيديو الجبر" (محتوى بصري).</li><li><span class="font-semibold">اليوم 3:</span> إكمال "كويز الجبر التفاعلي" (تمرين حركي).</li><li><span class="font-semibold">اليوم 5:</span> تسليم "ملخص من صفحة واحدة" (تمرين قرائي).</li></ul></div><div class="flex gap-3 mt-5"><button id="acceptSupportBtn" class="w-full py-2.5 bg-green-500 text-white rounded-xl font-semibold hover:bg-green-600">اعتماد الخطة وإرسالها</button><button id="closeSupportModalBtn" class="w-full py-2.5 bg-gray-200 text-gray-700 rounded-xl font-semibold hover:bg-gray-300">إغلاق</button></div></div></div>
+    
+    <!-- مودال تقرير الطالب المفصل (جديد كلياً) -->
+    <div id="studentReportModal" class="modal fixed inset-0 z-50 flex items-center justify-center p-4 bg-black bg-opacity-50 opacity-0 pointer-events-none" style="direction: rtl;">
+        <div class="modal-content bg-white w-full max-w-3xl p-6 rounded-2xl scale-95 transform">
+            <!-- رأس المودال -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between mb-4">
+                <div>
+                    <h3 class="text-2xl font-bold text-gray-800" id="reportStudentName">...</h3>
+                    <p class="text-gray-500">
+                        المتوسط: <span id="reportStudentGrade" class="font-semibold">...</span> | 
+                        النمط السائد: <span id="reportStudentStyle" class="font-semibold">...</span>
+                    </p>
+                </div>
+                <div class="flex gap-2 mt-3 sm:mt-0">
+                    <button class="py-2 px-4 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200"><i class="fas fa-envelope ml-1"></i> إرسال رسالة</button>
+                    <button id="reportAssignSupportBtn" class="py-2 px-4 bg-blue-100 text-blue-700 rounded-lg hover:bg-blue-200 font-semibold"><i class="fas fa-robot ml-1"></i> تعيين خطة دعم</button>
+                </div>
+            </div>
+            
+            <hr class="my-4">
+            
+            <!-- محتوى المودال (عمودين) -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- العمود الأيمن: الأداء والتحليل -->
+                <div>
+                    <h4 class="text-lg font-bold text-gray-800 mb-3">أداء الطالب عبر الكويزات</h4>
+                    <div class="chart-container-sm mb-4">
+                        <canvas id="studentPerformanceChart"></canvas>
+                    </div>
+                    <h4 class="text-lg font-bold text-gray-800 mb-3">تحليل وملاحظات الـ AI</h4>
+                    <div class="bg-blue-50 p-3 rounded-lg border border-blue-200">
+                        <p class="text-sm text-blue-800" id="reportStudentAI">...</p>
+                    </div>
+                </div>
+                <!-- العمود الأيسر: التسليمات الأخيرة -->
+                <div>
+                    <h4 class="text-lg font-bold text-gray-800 mb-3">التسليمات الأخيرة</h4>
+                    <div class="space-y-3 max-h-80 overflow-y-auto">
+                        <div class="bg-gray-50 p-3 rounded-lg flex justify-between items-center"><div><p class="font-semibold text-gray-800">واجب الثورة الفرنسية</p><p class="text-sm text-gray-500">تم التسليم: 10 نوفمبر</p></div><span class="font-bold text-green-600 text-lg">9 / 10</span></div>
+                        <div class="bg-gray-50 p-3 rounded-lg flex justify-between items-center"><div><p class="font-semibold text-gray-800">كويز الوحدة 1: الجبر</p><p class="text-sm text-gray-500">تم التسليم: 8 نوفمبر</p></div><span class="font-bold text-red-600 text-lg">4 / 10</span></div>
+                        <div class="bg-gray-50 p-3 rounded-lg flex justify-between items-center"><div><p class="font-semibold text-gray-800">معمل الكيمياء الافتراضي</p><p class="text-sm text-gray-500">تم التسليم: 5 نوفمبر</p></div><span class="font-bold text-green-600 text-lg">مكتمل</span></div>
+                        <!-- (يمكن إضافة المزيد) -->
+                    </div>
+                </div>
+            </div>
+            
+            <button id="closeReportModalBtn" class="w-full py-2.5 bg-gray-200 text-gray-700 rounded-xl font-semibold hover:bg-gray-300 mt-6">إغلاق التقرير</button>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const primaryBlue = getComputedStyle(document.documentElement).getPropertyValue('--color-primary-blue').trim();
+            const accentGreen = getComputedStyle(document.documentElement).getPropertyValue('--color-accent-green').trim();
+            const accentOrange = getComputedStyle(document.documentElement).getPropertyValue('--color-accent-orange').trim();
+            const accentYellow = getComputedStyle(document.documentElement).getPropertyValue('--color-accent-yellow').trim();
+
+            // --- إعدادات الرسوم البيانية للـ Dashboard ---
+            // 1. Chart.js - أداء الفصل (Bar Chart)
+            const performanceCtx = document.getElementById('classPerformanceChart').getContext('2d');
+            new Chart(performanceCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['كويز 1', 'كويز 2', 'واجب 1', 'كويز 3', 'كويز 4'],
+                    datasets: [{ label: 'متوسط درجة الفصل', data: [75, 82, 88, 78, 85], backgroundColor: primaryBlue, borderRadius: 8, barThickness: 30 }]
+                },
+                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: { bodyFont: { family: 'Tajawal, sans-serif' }, titleFont: { family: 'Tajawal, sans-serif' }, rtl: true } }, scales: { y: { beginAtZero: true, max: 100, ticks: { font: { family: 'Tajawal, sans-serif' } }, grid: { color: '#eee', borderDash: [5, 5] } }, x: { ticks: { font: { family: 'Tajawal, sans-serif' } }, grid: { display: false } } } }
+            });
+
+            // 2. Chart.js - أنماط تعلم الفصل (Doughnut Chart)
+            const styleCtx = document.getElementById('classLearningStyleChart').getContext('2d');
+            new Chart(styleCtx, {
+                type: 'doughnut', 
+                data: {
+                    labels: ['بصري (45%)', 'قرائي (25%)', 'سمعي (20%)', 'حركي (10%)'],
+                    datasets: [{ data: [45, 25, 20, 10], backgroundColor: [ primaryBlue, accentOrange, accentYellow, accentGreen ], borderColor: 'white', borderWidth: 4, offset: 5 }]
+                },
+                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: true, position: 'bottom', labels: { font: { family: 'Tajawal, sans-serif' } } }, tooltip: { bodyFont: { family: 'Tajawal, sans-serif' }, rtl: true } }, cutout: '70%' }
+            });
+
+            // --- منطق التنقل (Tabs) الجديد ---
+            const dashboardBtn = document.getElementById('dashboardBtn');
+            const studentsBtn = document.getElementById('studentsBtn');
+            const dashboardTab = document.getElementById('dashboardTab');
+            const studentsTab = document.getElementById('studentsTab');
+            
+            // (جديد) جلب أزرار الشريط الجانبي
+            const sidebarDashboardBtn = document.getElementById('sidebarDashboardBtn');
+            const sidebarStudentsBtn = document.getElementById('sidebarStudentsBtn');
+
+            // (جديد) وظائف مخصصة لتبديل التبويبات
+            function showDashboardTab() {
+                dashboardTab.style.display = 'block';
+                studentsTab.style.display = 'none';
+                
+                // تفعيل تبويب الهيدر
+                dashboardBtn.classList.add('active');
+                studentsBtn.classList.remove('active');
+                
+                // تفعيل أيقونة الشريط الجانبي
+                sidebarDashboardBtn.classList.add('text-blue-primary', 'bg-blue-50/50', 'lg:border-r-4', 'border-blue-primary');
+                sidebarDashboardBtn.classList.remove('text-gray-500', 'hover:text-blue-primary');
+                
+                sidebarStudentsBtn.classList.remove('text-blue-primary', 'bg-blue-50/50', 'lg:border-r-4', 'border-blue-primary');
+                sidebarStudentsBtn.classList.add('text-gray-500', 'hover:text-blue-primary');
+            }
+
+            function showStudentsTab() {
+                dashboardTab.style.display = 'none';
+                studentsTab.style.display = 'block';
+
+                // تفعيل تبويب الهيدر
+                dashboardBtn.classList.remove('active');
+                studentsBtn.classList.add('active');
+
+                // تفعيل أيقونة الشريط الجانبي
+                sidebarDashboardBtn.classList.remove('text-blue-primary', 'bg-blue-50/50', 'lg:border-r-4', 'border-blue-primary');
+                sidebarDashboardBtn.classList.add('text-gray-500', 'hover:text-blue-primary');
+                
+                sidebarStudentsBtn.classList.add('text-blue-primary', 'bg-blue-50/50', 'lg:border-r-4', 'border-blue-primary');
+                sidebarStudentsBtn.classList.remove('text-gray-500', 'hover:text-blue-primary');
+            }
+
+            // ربط الأحداث بالوظائف الجديدة
+            dashboardBtn.addEventListener('click', showDashboardTab);
+            studentsBtn.addEventListener('click', showStudentsTab);
+            sidebarDashboardBtn.addEventListener('click', (e) => {
+                e.preventDefault(); // منع الانتقال الافتراضي للرابط
+                showDashboardTab();
+            });
+            sidebarStudentsBtn.addEventListener('click', (e) => {
+                e.preventDefault(); // منع الانتقال الافتراضي للرابط
+                showStudentsTab();
+            });
+
+            // --- منطق المودالات (Modals) ---
+            
+            // تعريف كل المودالات ومحتوياتها
+            const aiModal = document.getElementById('aiModal');
+            const aiModalContent = aiModal.querySelector('.modal-content');
+            const aiGradeModal = document.getElementById('aiGradeModal');
+            const aiGradeModalContent = aiGradeModal.querySelector('.modal-content');
+            const aiSupportModal = document.getElementById('aiSupportModal');
+            const aiSupportModalContent = aiSupportModal.querySelector('.modal-content');
+            const studentReportModal = document.getElementById('studentReportModal');
+            const studentReportModalContent = studentReportModal.querySelector('.modal-content');
+
+            // متغيرات مودال تقرير الطالب
+            const reportStudentName = document.getElementById('reportStudentName');
+            const reportStudentGrade = document.getElementById('reportStudentGrade');
+            const reportStudentStyle = document.getElementById('reportStudentStyle');
+            const reportStudentAI = document.getElementById('reportStudentAI');
+            const reportAssignSupportBtn = document.getElementById('reportAssignSupportBtn');
+            const closeReportModalBtn = document.getElementById('closeReportModalBtn');
+            let studentPerformanceChart = null; // متغير لحفظ الرسم البياني للطالب
+
+            // متغيرات مودال الدعم
+            const supportStudentName = document.getElementById('supportStudentName');
+            const supportStudentInfo = document.getElementById('supportStudentInfo');
+            
+            // بيانات محاكاة للطلاب
+            const studentData = {
+                'fa1': { name: 'فهد العامري', grade: '45%', style: 'سمعي', info: 'متوسط 45% (متعثر في المحتوى السمعي)', ai: 'يظهر فهد صعوبة واضحة في الدروس التي تعتمد على الاستماع. خطة الدعم يجب أن تركز على تعزيز المفاهيم بوسائل بصرية وتفاعلية.', performance: [60, 40, 50, 45, 30] },
+                'ns1': { name: 'نورة السبيعي', grade: '94%', style: 'بصري', info: 'متوسط 94% (متفوقة)', ai: 'نورة طالبة متفوقة تبرع في المحتوى البصري. يمكن إعطاؤها مهام إثرائية اختيارية لتعزيز مهاراتها القيادية.', performance: [88, 92, 95, 90, 98] },
+                'sa1': { name: 'سارة عبدالله', grade: '82%', style: 'بصري', info: 'متوسط 82% (انخفض التفاعل)', ai: 'أداء سارة جيد بشكل عام، لكن لوحظ انخفاض في تفاعلها الأسبوع الماضي. قد تحتاج إلى رسالة تشجيعية.', performance: [90, 85, 88, 75, 70] },
+                'kg1': { name: 'خالد الغامدي', grade: '88%', style: 'قرائي', info: 'متوسط 88%', ai: 'خالد يبرع في الواجبات الكتابية والبحثية. أداؤه ممتاز ومتسق.', performance: [85, 88, 90, 86, 90] },
+                'as1': { name: 'أحمد (الطالب)', grade: '85%', style: 'بصري', info: 'متوسط 85%', ai: 'أحمد طالب جيد، يستجيب بشكل ممتاز للرسوم البيانية والمحاكاة. أداؤه ثابت.', performance: [80, 82, 88, 85, 87] },
+                'ra1': { name: 'ريم العتيبي', grade: '79%', style: 'حركي', info: 'متوسط 79%', ai: 'ريم تبرع في الأنشطة التفاعلية (مثل المعمل الافتراضي) لكنها تواجه صعوبة في الاختبارات النظرية. تحتاج إلى ربط النظرية بالتطبيق.', performance: [70, 85, 75, 80, 78] },
+            };
+
+            // وظائف المودالات العامة
+            function showModal(modal, content) {
+                modal.classList.remove('opacity-0', 'pointer-events-none');
+                content.classList.remove('scale-95');
+                content.classList.add('scale-100');
+            }
+            function hideModal(modal, content) {
+                modal.classList.add('opacity-0', 'pointer-events-none');
+                content.classList.remove('scale-100');
+                content.classList.add('scale-95');
+            }
+            
+            // 1. فتح مودال تقرير الطالب المفصل
+            document.querySelectorAll('.student-report-btn').forEach(button => {
+                button.addEventListener('click', function() {
+                    const studentId = this.getAttribute('data-student-id');
+                    const data = studentData[studentId];
+
+                    reportStudentName.textContent = data.name;
+                    reportStudentGrade.textContent = data.grade;
+                    reportStudentStyle.textContent = data.style;
+                    reportStudentAI.textContent = data.ai;
+                    
+                    // تمرير بيانات الطالب لزر خطة الدعم
+                    reportAssignSupportBtn.setAttribute('data-student-name', data.name);
+                    reportAssignSupportBtn.setAttribute('data-student-info', data.info);
+
+                    // إظهار المودال
+                    showModal(studentReportModal, studentReportModalContent);
+
+                    // رسم/تحديث الرسم البياني للطالب
+                    const studentCtx = document.getElementById('studentPerformanceChart').getContext('2d');
+                    if (studentPerformanceChart) {
+                        studentPerformanceChart.destroy(); // تدمير الرسم القديم إن وجد
+                    }
+                    studentPerformanceChart = new Chart(studentCtx, {
+                        type: 'line',
+                        data: {
+                            labels: ['كويز 1', 'كويز 2', 'واجب 1', 'كويز 3', 'كويز 4'],
+                            datasets: [{
+                                label: 'أداء الطالب',
+                                data: data.performance,
+                                backgroundColor: 'rgba(100, 141, 203, 0.1)',
+                                borderColor: primaryBlue,
+                                borderWidth: 2,
+                                fill: true,
+                                tension: 0.3
+                            }]
+                        },
+                        options: {
+                            responsive: true, maintainAspectRatio: false,
+                            plugins: { legend: { display: false } },
+                            scales: { y: { beginAtZero: true, max: 100 } }
+                        }
+                    });
+                });
+            });
+            // إغلاق مودال تقرير الطالب
+            closeReportModalBtn.addEventListener('click', () => hideModal(studentReportModal, studentReportModalContent));
+            
+            // 2. فتح مودال خطة الدعم (من تقرير الطالب)
+            reportAssignSupportBtn.addEventListener('click', function() {
+                const name = this.getAttribute('data-student-name');
+                const info = this.getAttribute('data-student-info');
+                
+                supportStudentName.textContent = name;
+                supportStudentInfo.textContent = info;
+                
+                hideModal(studentReportModal, studentReportModalContent); // إخفاء مودال التقرير
+                setTimeout(() => { // إظهار مودال الدعم بعد تأخير بسيط
+                    showModal(aiSupportModal, aiSupportModalContent);
+                }, 250);
+            });
+            
+            // 3. فتح مودال خطة الدعم (من الداشبورد)
+            document.querySelectorAll('.ai-support-btn').forEach(button => {
+                button.addEventListener('click', function() {
+                    const studentId = this.getAttribute('data-student-name') === "فهد العامري" ? "fa1" : "sa1"; // محاكاة
+                    const data = studentData[studentId];
+
+                    supportStudentName.textContent = data.name;
+                    supportStudentInfo.textContent = data.info;
+                    showModal(aiSupportModal, aiSupportModalContent);
+                });
+            });
+            // إغلاق مودال خطة الدعم
+            document.getElementById('closeSupportModalBtn').addEventListener('click', () => hideModal(aiSupportModal, aiSupportModalContent));
+            document.getElementById('acceptSupportBtn').addEventListener('click', () => hideModal(aiSupportModal, aiSupportModalContent));
+
+            // 4. فتح مودال المراجعة بالـ AI
+            document.querySelectorAll('.ai-grade-btn').forEach(button => {
+                button.addEventListener('click', function() {
+                    document.getElementById('gradeStudentName').textContent = this.getAttribute('data-student-name');
+                    document.getElementById('gradeSubmissionTitle').textContent = this.getAttribute('data-submission-title');
+                    showModal(aiGradeModal, aiGradeModalContent);
+                });
+            });
+            // إغلاق مودال المراجعة
+            document.getElementById('closeGradeModalBtn').addEventListener('click', () => hideModal(aiGradeModal, aiGradeModalContent));
+            document.getElementById('acceptGradeBtn').addEventListener('click', () => hideModal(aiGradeModal, aiGradeModalContent));
+
+            // 5. فتح مودال أدوات الـ AI
+            document.querySelectorAll('.ai-tool-btn').forEach(button => {
+                button.addEventListener('click', function() {
+                    document.getElementById('modalTitle').textContent = this.getAttribute('data-modal-title');
+                    document.getElementById('modalPrompt').textContent = this.getAttribute('data-modal-prompt');
+                    // إعادة تعيين المودال
+                    document.getElementById('modalLoading').style.display = 'none';
+                    document.getElementById('modalSuccess').style.display = 'none';
+                    document.getElementById('lessonSelect').style.display = 'block';
+                    document.getElementById('startAIBtn').style.display = 'block';
+                    showModal(aiModal, aiModalContent);
+                });
+            });
+            // إغلاق مودال أدوات الـ AI
+            document.getElementById('closeModalBtn').addEventListener('click', () => hideModal(aiModal, aiModalContent));
+            // محاكاة تحميل الـ AI
+            document.getElementById('startAIBtn').addEventListener('click', function() {
+                document.getElementById('lessonSelect').style.display = 'none';
+                this.style.display = 'none';
+                document.getElementById('modalLoading').style.display = 'flex';
+                setTimeout(() => {
+                    document.getElementById('modalLoading').style.display = 'none';
+                    document.getElementById('modalSuccess').style.display = 'flex';
+                }, 2500);
+            });
+        });
+    </script>
+
+</body>
+</html>
